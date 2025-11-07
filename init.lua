@@ -726,6 +726,13 @@ require('lazy').setup({
       }
     end,
   },
+  {
+    'supermaven-inc/supermaven-nvim',
+    config = function()
+      require('supermaven-nvim').setup {}
+    end,
+    dependencies = { 'saghen/blink.cmp' },
+  },
 
   { -- Autoformat
     'stevearc/conform.nvim',
