@@ -730,6 +730,8 @@ require('lazy').setup({
     'supermaven-inc/supermaven-nvim',
     config = function()
       require('supermaven-nvim').setup {}
+
+      vim.keymap.set('n', '<leader>st', '<cmd>SupermavenToggle<cr>', { desc = '[S]upermaven [T]oggle' })
     end,
     dependencies = { 'saghen/blink.cmp' },
   },
