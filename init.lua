@@ -101,6 +101,8 @@ vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
 -- Diagnostic keymaps
 vim.keymap.set('n', '<leader>q', vim.diagnostic.setloclist, { desc = 'Open diagnostic [Q]uickfix list' })
 
+vim.keymap.set('n', '<leader>d', vim.diagnostic.open_float, { desc = 'Open [D]iagnostic' })
+
 -- Exit terminal mode in the builtin terminal with a shortcut that is a bit easier
 -- for people to discover. Otherwise, you normally need to press <C-\><C-n>, which
 -- is not what someone will guess without a bit more experience.
@@ -631,6 +633,8 @@ require('lazy').setup({
             [vim.diagnostic.severity.HINT] = '󰌶 ',
           },
         } or {},
+        -- virtual_text = false,
+        -- virtual_lines = true,
         virtual_text = {
           source = 'if_many',
           spacing = 2,
@@ -941,7 +945,7 @@ require('lazy').setup({
   { -- Highlight, edit, and navigate code
     'nvim-treesitter/nvim-treesitter',
     build = ':TSUpdate',
-    main = 'nvim-treesitter.configs', -- Sets main module to use for opts
+    main = 'nvim-treesitter', -- Sets main module to use for opts
     -- [[ Configure Treesitter ]] See `:help nvim-treesitter`
     opts = {
       ensure_installed = { 'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc' },
@@ -963,6 +967,69 @@ require('lazy').setup({
     --    - Show your current context: https://github.com/nvim-treesitter/nvim-treesitter-context
     --    - Treesitter + textobjects: https://github.com/nvim-treesitter/nvim-treesitter-textobjects
   },
+
+  {
+    'mrcjkb/rustaceanvim',
+    version = '^6', -- Recommended
+    lazy = false, -- This plugin is already lazy
+  },
+
+  {
+    'stevearc/overseer.nvim',
+    ---@module 'overseer'
+    ---@type overseer.SetupOpts
+    opts = {},
+    config = function()
+      require('overseer').setup {
+        task_list = {
+          direction = 'float', -- This is the magic line
+          bindings = {
+            ['<Esc>'] = 'Close', -- Optional: Make Esc close the popup immediately
+          },
+          float_opts = {
+            border = 'rounded', -- Makes it look modern
+            win_opts = {
+              winblend = 5, -- Slight transparency
+            },
+          },
+        },
+      }
+
+      vim.keymap.set('n', '<leader>or', '<cmd>OverseerRun<cr>', { desc = '[O]verseer [R]un' })
+      vim.keymap.set('n', '<leader>ot', '<cmd>OverseerToggle<cr>', { desc = '[O]verseer [T]oggle' })
+
+      local overseer = require 'overseer'
+
+      overseer.register_template {
+        name = 'Build Script (build.sh)',
+        generator = function(opts, cb)
+          cb {
+            {
+              name = 'Run build.sh',
+              builder = function()
+                return {
+                  cmd = { './scripts/build.sh' },
+                  -- This adds common features like error jumping and notifications
+                  components = { 'default', 'on_result_diagnostics' },
+                }
+              end,
+              condition = {
+                callback = function()
+                  -- Only show this if build.sh exists in the current working directory
+                  return vim.fn.filereadable 'build.sh' == 1
+                end,
+              },
+            },
+          }
+        end,
+      }
+    end,
+  },
+
+  -- {
+  --   'smjonas/inc-rename.nvim',
+  --   opts = {},
+  -- },
 
   -- The following comments only work if you have downloaded the kickstart repo, not just copy pasted the
   -- init.lua. If you want these files, they are in the repository, so you can just download them and
