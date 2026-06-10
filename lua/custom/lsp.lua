@@ -43,25 +43,25 @@ local on_attach = function(_, bufnr)
 	end, { desc = 'Format current buffer with LSP' })
 end
 
--- Enable the following language servers
---  Feel free to add/remove any LSPs that you want here. They will automatically be installed.
---
---  Add any additional override configuration in the following tables. They will be passed to
---  the `settings` field of the server config. You must look up that documentation yourself.
--- local servers = {
--- 	-- pyright = {},
--- 	rust_analyzer = {},
--- 	jsonls = {},
--- 	tsserver = {},
--- 	lua_ls = {
--- 		Lua = {
--- 			workspace = { checkThirdParty = false },
--- 			telemetry = { enable = false },
--- 		},
--- 	},
--- }
+local servers = require 'custom.installed_langs'.servers
 
-local servers = require "custom.installed_langs".servers
+local function server_opts(server_settings)
+	if type(server_settings) ~= 'table' or not next(server_settings) then
+		return {}
+	end
+
+	if server_settings.filetypes then
+		local opts = { filetypes = server_settings.filetypes }
+		local settings = vim.deepcopy(server_settings)
+		settings.filetypes = nil
+		if next(settings) then
+			opts.settings = settings
+		end
+		return opts
+	end
+
+	return { settings = server_settings }
+end
 
 -- Setup neovim lua configuration
 require('neodev').setup()
@@ -70,27 +70,22 @@ require('neodev').setup()
 local capabilities = vim.lsp.protocol.make_client_capabilities()
 capabilities = require('cmp_nvim_lsp').default_capabilities(capabilities)
 
--- Ensure the servers above are installed
-local mason_lspconfig = require 'mason-lspconfig'
+vim.lsp.config('*', {
+	capabilities = capabilities,
+	on_attach = on_attach,
+})
 
-mason_lspconfig.setup {
+for server_name, server_settings in pairs(servers) do
+	vim.lsp.config(server_name, server_opts(server_settings))
+end
+
+vim.lsp.config('omnisharp', {
+	filetypes = { 'cs', 'razor', 'cshtml' },
+})
+
+-- Ensure the servers above are installed; mason-lspconfig enables them automatically.
+require('mason-lspconfig').setup {
 	ensure_installed = vim.tbl_keys(servers),
 }
 
-mason_lspconfig.setup_handlers {
-	function(server_name)
-		require('lspconfig')[server_name].setup {
-			capabilities = capabilities,
-			on_attach = on_attach,
-			settings = servers[server_name],
-		}
-	end,
-}
-
-require 'lspconfig'.omnisharp.setup {
-	filetypes = { "cs", "razor", "cshtml" }
-}
-
--- require 'lspconfig'.htmx.setup {
--- 	filetypes = { "html", "htmldjango" }
--- }
+vim.lsp.enable('omnisharp')

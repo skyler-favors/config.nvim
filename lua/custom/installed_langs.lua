@@ -4,7 +4,7 @@
 local servers = {
 	--rust_analyzer = {},
 	jsonls = {},
-	tsserver = {},
+	ts_ls = {},
 	lua_ls = {
 		Lua = {
 			workspace = { checkThirdParty = false },
@@ -19,10 +19,6 @@ local servers = {
 }
 
 local treesitter = { 'lua', 'javascript', 'tsx', 'typescript', 'vimdoc', 'vim', 'html', 'css', 'json', 'python' }
-
-require 'lspconfig'.html.setup {
-	filetypes = { "html", "htmldjango" }
-}
 
 return {
 	servers = servers,
