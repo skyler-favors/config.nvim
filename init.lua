@@ -731,15 +731,6 @@ require('lazy').setup({
     end,
   },
   {
-    'supermaven-inc/supermaven-nvim',
-    config = function()
-      require('supermaven-nvim').setup {}
-
-      vim.keymap.set('n', '<leader>st', '<cmd>SupermavenToggle<cr>', { desc = '[S]upermaven [T]oggle' })
-    end,
-    dependencies = { 'saghen/blink.cmp' },
-  },
-  {
     'ThePrimeagen/99',
     config = function()
       local _99 = require '99'
@@ -942,6 +933,11 @@ require('lazy').setup({
         --
         -- See :h blink-cmp-config-keymap for defining your own keymap
         preset = 'default',
+        ['<Tab>'] = {
+          function()
+            return '\t'
+          end,
+        },
 
         -- For more advanced Luasnip keymaps (e.g. selecting choice nodes, expansion) see:
         --    https://github.com/L3MON4D3/LuaSnip?tab=readme-ov-file#keymaps
