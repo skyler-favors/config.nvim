@@ -1,14 +1,14 @@
-# kickstart.nvim
+# Neovim configuration
 
 ## Introduction
 
-A starting point for Neovim that is:
+A personal Neovim configuration derived from kickstart.nvim. Its architecture follows editor capabilities rather than individual plugins:
 
-* Small
-* Single-file
-* Completely Documented
-
-**NOT** a Neovim distribution, but instead a starting point for your configuration.
+- `init.lua` is the composition root.
+- `lua/config/languages.lua` owns language capability policy.
+- `lua/config/project.lua` owns project context for AI and task integrations.
+- `lua/config/interactions.lua` owns keymap assignment and collision detection.
+- `lua/config/plugins.lua` composes plugin adapters.
 
 ## Installation
 
@@ -106,11 +106,15 @@ nvim
 That's it! Lazy will install all the plugins you have. Use `:Lazy` to view
 the current plugin status. Hit `q` to close the window.
 
-#### Read The Friendly Documentation
+#### Configuration structure
 
-Read through the `init.lua` file in your configuration folder for more
-information about extending and exploring Neovim. That also includes
-examples of adding popularly requested plugins.
+Start with `init.lua`, then follow the capability module responsible for the behavior you want to change. Domain terms are defined in `CONTEXT.md`.
+
+Run the focused policy tests with:
+
+```sh
+nvim --headless -u NONE -l tests/run.lua
+```
 
 > [!NOTE]
 > For more information about a particular plugin check its repository's documentation.
@@ -139,16 +143,8 @@ examples of adding popularly requested plugins.
     distribution that you would like to try out.
 * What if I want to "uninstall" this configuration:
   * See [lazy.nvim uninstall](https://lazy.folke.io/usage#-uninstalling) information
-* Why is the kickstart `init.lua` a single file? Wouldn't it make sense to split it into multiple files?
-  * The main purpose of kickstart is to serve as a teaching tool and a reference
-    configuration that someone can easily use to `git clone` as a basis for their own.
-    As you progress in learning Neovim and Lua, you might consider splitting `init.lua`
-    into smaller parts. A fork of kickstart that does this while maintaining the
-    same functionality is available here:
-    * [kickstart-modular.nvim](https://github.com/dam9000/kickstart-modular.nvim)
-  * Discussions on this topic can be found here:
-    * [Restructure the configuration](https://github.com/nvim-lua/kickstart.nvim/issues/218)
-    * [Reorganize init.lua into a multi-file setup](https://github.com/nvim-lua/kickstart.nvim/pull/473)
+* Why are modules organized by capability instead of plugin?
+  * A capability often coordinates several plugins and Neovim facilities. Keeping that policy together gives changes locality while plugin-specific tables remain adapters.
 
 ### Install Recipes
 
@@ -238,4 +234,3 @@ sudo dnf install -y gcc make git ripgrep fd-find unzip neovim
 sudo pacman -S --noconfirm --needed gcc make git ripgrep fd unzip neovim
 ```
 </details>
-
