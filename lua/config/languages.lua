@@ -11,7 +11,7 @@ M.policy = {
     },
   },
   tools = { 'stylua' },
-  parsers = { 'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc' },
+  parsers = { 'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'rust', 'vim', 'vimdoc' },
   formatters = { lua = { 'stylua' } },
   manual_format = { c = true, cpp = true },
 }

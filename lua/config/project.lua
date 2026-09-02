@@ -51,8 +51,8 @@ function M.specs(interactions)
         local ai = require '99'
         local root = M.session_root()
         ai.setup {
-          provider = ai.Providers.CursorAgentProvider,
-          model = 'composer-2.5',
+          provider = ai.Providers.OpenCodeProvider,
+          model = 'openai/gpt-5.6-sol',
           logger = {
             level = ai.DEBUG,
             path = M.join('/tmp', vim.fs.basename(root) .. '.99.debug'),

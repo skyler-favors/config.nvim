@@ -2,6 +2,14 @@ vim.g.mapleader = ' '
 vim.g.maplocalleader = ' '
 vim.g.have_nerd_font = true
 
+-- Latest rustaceanvim and nvim-lspconfig still call this deprecated 0.12 API.
+if vim.fn.has 'nvim-0.12' == 1 then
+  vim.lsp.get_buffers_by_client_id = function(client_id)
+    local client = vim.lsp.get_client_by_id(client_id)
+    return client and vim.tbl_keys(client.attached_buffers) or {}
+  end
+end
+
 vim.o.number = true
 vim.o.mouse = 'a'
 vim.o.showmode = false

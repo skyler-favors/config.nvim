@@ -23,6 +23,7 @@ local function telescope_spec()
       local builtin = require 'telescope.builtin'
       telescope.setup {
         extensions = { ['ui-select'] = { require('telescope.themes').get_dropdown() } },
+        pickers = { lsp_definitions = { jump_type = 'never' } },
       }
       pcall(telescope.load_extension, 'fzf')
       pcall(telescope.load_extension, 'ui-select')
