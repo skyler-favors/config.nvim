@@ -52,7 +52,7 @@ function M.specs(interactions)
         local root = M.session_root()
         ai.setup {
           provider = ai.Providers.OpenCodeProvider,
-          model = 'openai/gpt-5.6-sol',
+          model = 'openai/gpt-6.1-sol',
           logger = {
             level = ai.DEBUG,
             path = M.join('/tmp', vim.fs.basename(root) .. '.99.debug'),

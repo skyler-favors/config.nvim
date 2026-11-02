@@ -62,8 +62,38 @@ function M.claim(...)
   return default:claim(...)
 end
 
+local terminal_buffer
+
+local function toggle_terminal()
+  if terminal_buffer and vim.api.nvim_buf_is_valid(terminal_buffer) then
+    local window = vim.fn.bufwinid(terminal_buffer)
+    if window ~= -1 then
+      -- Keep an editor window available even if the terminal is the only split.
+      if #vim.api.nvim_tabpage_list_wins(0) == 1 then
+        vim.cmd 'new'
+      end
+      vim.api.nvim_win_hide(window)
+      return
+    end
+  else
+    terminal_buffer = nil
+  end
+
+  vim.cmd 'botright 12split'
+  if terminal_buffer then
+    vim.api.nvim_win_set_buf(0, terminal_buffer)
+  else
+    vim.cmd 'terminal'
+    terminal_buffer = vim.api.nvim_get_current_buf()
+    vim.bo[terminal_buffer].bufhidden = 'hide'
+  end
+  vim.cmd 'startinsert'
+end
+
 function M.setup_global()
-  M.map('terminal', 'n', '<leader>tt', ':split | term<CR>', { desc = '[T]erminal below' })
+  M.map('terminal', 'n', '<leader>tt', toggle_terminal, { desc = '[T]oggle [T]erminal' })
+  M.map('terminal', { 'n', 't' }, '<C-t>', toggle_terminal, { desc = 'Toggle terminal' })
+  M.map('clipboard', { 'n', 'x' }, 'x', '"_x', { desc = 'Delete (keep clipboard)' })
   M.map('clipboard', 'x', 'p', '"_dP', { desc = 'Paste (keep clipboard)' })
   M.map('search', 'n', '<Esc>', '<cmd>nohlsearch<CR>', { desc = 'Clear search highlights' })
   M.map('diagnostics', 'n', '<leader>q', vim.diagnostic.setloclist, { desc = 'Open diagnostic [Q]uickfix list' })

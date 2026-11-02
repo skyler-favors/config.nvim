@@ -90,6 +90,34 @@ test('empty mode claims overlap normal and visual modes', function()
   end
 end)
 
+test('terminal toggle preserves the session and recreates deleted buffers', function()
+  require('config.interactions').setup_global()
+  local toggle = vim.fn.maparg('<C-t>', 'n', false, true).callback
+  equal(vim.fn.maparg('<C-t>', 't', false, true).callback, toggle)
+  local editor = vim.api.nvim_get_current_buf()
+  toggle()
+  local terminal = vim.api.nvim_get_current_buf()
+  local job = vim.b.terminal_job_id
+  equal(vim.bo.buftype, 'terminal')
+  toggle()
+  equal(vim.fn.bufwinid(terminal), -1)
+  equal(vim.api.nvim_get_current_buf(), editor)
+  equal(vim.api.nvim_buf_is_valid(terminal), true)
+  toggle()
+  equal(vim.api.nvim_get_current_buf(), terminal)
+  equal(vim.b.terminal_job_id, job)
+  vim.api.nvim_buf_delete(terminal, { force = true })
+  toggle()
+  local replacement = vim.api.nvim_get_current_buf()
+  assert(replacement ~= terminal)
+  equal(vim.bo.buftype, 'terminal')
+  vim.cmd 'only!'
+  toggle()
+  equal(vim.fn.bufwinid(replacement), -1)
+  equal(vim.api.nvim_buf_is_valid(replacement), true)
+  vim.api.nvim_buf_delete(replacement, { force = true })
+end)
+
 if failures > 0 then
   error(string.format('%d test(s) failed', failures))
 end

@@ -127,6 +127,60 @@ local function core_specs()
           topdelete = { text = '‾' },
           changedelete = { text = '~' },
         },
+        on_attach = function(bufnr)
+          local gitsigns = require 'gitsigns'
+          local function map(mode, lhs, rhs, desc, opts)
+            opts = vim.tbl_extend('force', { buffer = bufnr, desc = desc }, opts or {})
+            interactions.map('git-hunks', mode, lhs, rhs, opts)
+          end
+
+          map('n', ']c', function()
+            if vim.wo.diff then
+              return ']c'
+            end
+            vim.schedule(function()
+              gitsigns.nav_hunk 'next'
+            end)
+            return '<Ignore>'
+          end, 'Next Git hunk', { expr = true })
+          map('n', '[c', function()
+            if vim.wo.diff then
+              return '[c'
+            end
+            vim.schedule(function()
+              gitsigns.nav_hunk 'prev'
+            end)
+            return '<Ignore>'
+          end, 'Previous Git hunk', { expr = true })
+
+          map('n', '<leader>hs', gitsigns.stage_hunk, '[H]unk [S]tage')
+          map('n', '<leader>hr', gitsigns.reset_hunk, '[H]unk [R]eset')
+          map('v', '<leader>hs', function()
+            gitsigns.stage_hunk { vim.fn.line '.', vim.fn.line 'v' }
+          end, '[H]unk [S]tage')
+          map('v', '<leader>hr', function()
+            gitsigns.reset_hunk { vim.fn.line '.', vim.fn.line 'v' }
+          end, '[H]unk [R]eset')
+          map('n', '<leader>hS', gitsigns.stage_buffer, '[H]unks [S]tage buffer')
+          map('n', '<leader>hu', gitsigns.undo_stage_hunk, '[H]unk [U]ndo stage')
+          map('n', '<leader>hR', gitsigns.reset_buffer, '[H]unks [R]eset buffer')
+          map('n', '<leader>hp', gitsigns.preview_hunk, '[H]unk [P]review')
+          map('n', '<leader>hb', function()
+            gitsigns.blame_line { full = true }
+          end, '[H]unk [B]lame line')
+          map('n', '<leader>hd', gitsigns.diffthis, '[H]unks [D]iff index')
+          map('n', '<leader>hD', function()
+            gitsigns.diffthis '~'
+          end, '[H]unks [D]iff parent')
+          map('n', '<leader>hQ', function()
+            gitsigns.setqflist 'all'
+          end, '[H]unks send all to [Q]uickfix')
+          map('n', ']q', '<cmd>cnext<CR>', 'Next quickfix item')
+          map('n', '[q', '<cmd>cprev<CR>', 'Previous quickfix item')
+          map('n', '<leader>hq', '<cmd>copen<CR>', '[H]unks open [Q]uickfix')
+          map('n', '<leader>tb', gitsigns.toggle_current_line_blame, '[T]oggle Git [B]lame')
+          map('n', '<leader>td', gitsigns.toggle_deleted, '[T]oggle Git [D]eleted')
+        end,
       },
     },
     {
